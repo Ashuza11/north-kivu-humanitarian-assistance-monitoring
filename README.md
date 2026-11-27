@@ -17,7 +17,7 @@ displacement figures, a Power BI dashboard, a QGIS map and a learning product.
 This project shows how a humanitarian information management officer turns a
 distribution into evidence that can be checked and used for decisions:
 
-- **Design** a trilingual (English, French, Swahili) PDM questionnaire in XLSForm format, with explicit constraints and skip logic.
+- **Design** a trilingual (English, French, Congolese Swahili) PDM questionnaire in XLSForm format, with explicit constraints and skip logic.
 - **Generate** a realistic PDM dataset whose locations follow real displacement patterns, then **inject known errors**.
 - **Clean** the data against the questionnaire rules, with a full cleaning log and tests showing that every injected error is caught.
 - **Analyse** programme coverage against IOM DTM displacement figures by health zone.
@@ -100,6 +100,7 @@ Full details and download links: [`data/raw/SOURCES.md`](data/raw/SOURCES.md).
 
 - IOM DTM (2026). *Democratic Republic of the Congo – North Kivu Province – Baseline Assessment, Round 16 (May–July 2026).* International Organization for Migration. Humanitarian Data Exchange.
 - OCHA & Référentiel Géographique Commun (2026). *Democratic Republic of the Congo – Subnational Administrative Boundaries.* Humanitarian Data Exchange. CC BY-IGO.
+- Translators without Borders / CLEAR Global (2021). *TWB Glossary for the Democratic Republic of Congo* (French, English, Congolese Swahili and other languages). https://glossaries.clearglobal.org/drc/ — reference for the Swahili (swc) questionnaire terms.
 
 ## Responsible data choices
 
@@ -127,10 +128,19 @@ uv run python scripts/build_tools.py
 
 # 5. Optional: check that the questionnaire is a valid XLSForm
 uv run xls2xform --skip_validate tools/questionnaire.xlsx questionnaire.xml
-```
 
-Steps for data generation, cleaning, tests and coverage analysis will be added
-as those scripts are completed.
+# 6. Generate the synthetic PDM data (same seed -> same files every run)
+uv run python scripts/generate_pdm.py
+
+# 7. Clean the data: writes clean_pdm.csv, cleaning_log.csv, data_quality_report.md
+uv run python scripts/clean_pdm.py
+
+# 8. Displacement by health zone (cross-checked against DTM totals) + PDM coverage and gaps
+uv run python scripts/process_dtm.py
+
+# 9. Run the tests: injected errors caught, nothing else changed, DTM totals reconcile
+uv run pytest -v
+```
 
 ## Screenshots
 
@@ -145,7 +155,6 @@ as those scripts are completed.
 - **Synthetic monitoring data.** PDM results show how the workflow operates. They describe no real programme and must not be used for decisions.
 - **Point-in-time displacement figures.** DTM Round 16 shows the situation in May–July 2026. Displacement in North Kivu changes quickly, and coverage figures are only as current as that round.
 - **DTM scope.** DTM counts IDPs and returnees, not host communities. The share of host households in the synthetic sample is an assumption, documented in `scripts/config.py`.
-- **Translations need field review.** French and Swahili labels were written for this portfolio. Before real use they should be reviewed by native speakers (North Kivu Swahili differs from standard Kiswahili) and pre-tested with enumerators.
 - **Boundary vintage.** COD-AB health-zone features are dated 2019-09-11 (`v01`). Any later boundary changes are not reflected.
 - **Sample-based coverage.** Coverage is computed from a PDM sample of about 350 households, so it is an illustration of the method, not an estimate of real programme reach.
 
