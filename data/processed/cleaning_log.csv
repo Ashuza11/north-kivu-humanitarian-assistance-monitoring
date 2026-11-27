@@ -11,9 +11,9 @@ NK-PDM-0080,83b9a11c-f071-42a5-a2b4-154c18864393,distribution_date,2062-09-02,,s
 NK-PDM-0245,b5477e3c-1b59-46fd-9414-0cef539e7427,planned_amount_usd,-90.0,,set to missing,outside allowed range 10-500,out_of_range
 NK-PDM-0342,e88f9bb1-f485-414a-9c65-22b8f7f13e2a,received_amount_usd,6000.0,,set to missing,outside allowed range 0-500,out_of_range
 NK-PDM-0259,3fcac3c7-9bf0-4f18-aeee-d2e44593b905,received_amount_usd,810.0,,set to missing,outside allowed range 0-500,out_of_range
-NK-PDM-0032,85685e3f-c74c-45b0-aa46-e5bcdbea0091,gps,28.96316 -1.58138,,set to missing,point is outside North Kivu,gps_outside_north_kivu
-NK-PDM-0257,cc953215-ecdf-42ba-874b-3f3dd8ff9189,gps,0.0 0.0,,set to missing,point is outside North Kivu,gps_outside_north_kivu
-NK-PDM-0062,d541c7f1-0f9d-4fac-8d2d-c1470955109a,gps,-4.30071 15.32848,,set to missing,point is outside North Kivu,gps_outside_north_kivu
+NK-PDM-0032,85685e3f-c74c-45b0-aa46-e5bcdbea0091,gps,coordinates withheld (sensitive),,set to missing,point is outside North Kivu,gps_outside_north_kivu
+NK-PDM-0257,cc953215-ecdf-42ba-874b-3f3dd8ff9189,gps,coordinates withheld (sensitive),,set to missing,point is outside North Kivu,gps_outside_north_kivu
+NK-PDM-0062,d541c7f1-0f9d-4fac-8d2d-c1470955109a,gps,coordinates withheld (sensitive),,set to missing,point is outside North Kivu,gps_outside_north_kivu
 NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,hh_size,4,,set to blank,consent = no: interview should have ended,skip_logic
 NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,hh_size,4,,set to blank,consent = no: interview should have ended,skip_logic
 NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,hh_size,3,,set to blank,consent = no: interview should have ended,skip_logic

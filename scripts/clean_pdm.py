@@ -146,7 +146,8 @@ def check_gps(df, log, province):
     inside[has] = [province.contains(Point(lon, lat))
                    for lat, lon in zip(df.loc[has, "gps_latitude"], df.loc[has, "gps_longitude"])]
     outside = has & ~inside
-    df["gps"] = (df["gps_latitude"].astype(str) + " " + df["gps_longitude"].astype(str)).where(has)
+    # Responsible data: the log must not carry coordinates, so the old value is withheld.
+    df["gps"] = pd.Series("coordinates withheld (sensitive)", index=df.index).where(has)
     log.add(df, outside, "gps", "", "set to missing", "point is outside North Kivu",
             "gps_outside_north_kivu")
     df.loc[outside, ["gps_latitude", "gps_longitude"]] = np.nan
