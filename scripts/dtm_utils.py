@@ -26,6 +26,14 @@ LOCATION_COLS = {
 SITE_COLS = {
     "adm3_pcode": r"^CODE ZONE DE SANTE",
     "site_hh": r"^MENAGES",            # households living in the site
+    "site_ind": r"^INDIVIDUS",
+}
+# DTM's own summary per health zone. The sheet repeats every column for the
+# previous round with a '.1' suffix, so the patterns end with $ to pick the current round.
+OVERVIEW_COLS = {
+    "adm3_pcode": r"^Pcode ZS$",
+    "idp_hh": r"^Total IDPs \(households\)$",
+    "ret_hh": r"^IDP returnees .*households\)$",
 }
 
 
@@ -61,7 +69,21 @@ def load_sites(path) -> pd.DataFrame:
     frames = []
     for s in sheets:
         df = _select(pd.read_excel(path, sheet_name=s), SITE_COLS, s)
-        df["site_hh"] = pd.to_numeric(df["site_hh"], errors="coerce").fillna(0).astype(int)
+        for c in ["site_hh", "site_ind"]:
+            df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0).astype(int)
+        df["adm3_pcode"] = df["adm3_pcode"].astype(str).str.strip()
         df["sheet"] = s
         frames.append(df)
     return pd.concat(frames, ignore_index=True)
+
+
+def load_overview(path) -> pd.DataFrame:
+    """DTM's published totals per health zone (used only to cross-check our sums).
+    The row under the header holds HXL tags (#affected+idp+hh): it is dropped
+    because it has no health-zone pcode."""
+    sheet = find_col(pd.ExcelFile(path).sheet_names, r"^OVERVIEW$", "workbook")
+    df = _select(pd.read_excel(path, sheet_name=sheet), OVERVIEW_COLS, sheet)
+    df = df[df["adm3_pcode"].astype(str).str.match(r"^CD\d{6}$")].copy()
+    for c in ["idp_hh", "ret_hh"]:
+        df[c] = pd.to_numeric(df[c], errors="coerce").astype(int)
+    return df
