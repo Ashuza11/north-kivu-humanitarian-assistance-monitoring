@@ -1,0 +1,234 @@
+"""
+pdm_form.py - The PDM questionnaire, written once, in XLSForm style.
+
+Each question is one row of the XLSForm "survey" sheet. Besides the standard
+XLSForm columns we keep, for every question:
+  - module          : questionnaire section (for the data dictionary)
+  - rule_plain      : the constraint / skip logic in plain language
+  - cleaning_check  : what clean_pdm.py does with this variable
+
+build_tools.py turns this into tools/questionnaire.xlsx and tools/data_dictionary.xlsx.
+Territory and health-zone choice lists are NOT typed here: build_tools.py reads
+them from the real DTM file so the codes are always valid pcodes.
+"""
+from config import DIST_START, PDM_END, PDM_START, RANGES
+
+EN, FR = "English (en)", "Français (fr)"
+lo, hi = RANGES["hh_size"]
+plo, phi = RANGES["planned_amount_usd"]
+rlo, rhi = RANGES["received_amount_usd"]
+
+CONSENTED = "${consent} = 'yes'"
+RECEIVED = CONSENTED + " and ${received_assistance} = 'yes'"
+CASH = RECEIVED + " and ${modality} = 'cash'"
+
+
+def q(type_, name, en, fr, module, rule_plain="", cleaning_check="", **xls):
+    """One questionnaire row. Extra XLSForm columns (required, relevant,
+    constraint, choice_filter, ...) are passed as keyword arguments."""
+    return {"type": type_, "name": name, f"label::{EN}": en, f"label::{FR}": fr,
+            "module": module, "rule_plain": rule_plain,
+            "cleaning_check": cleaning_check, **xls}
+
+
+def msg(en, fr):
+    """Constraint message in both languages."""
+    return {f"constraint_message::{EN}": en, f"constraint_message::{FR}": fr}
+
+
+SURVEY = [
+    # ---------------------------------------------------------- metadata
+    q("start", "start", "", "", "metadata"),
+    q("end", "end", "", "", "metadata"),
+    q("begin_group", "grp_meta", "Interview details", "Détails de l'entretien", "metadata"),
+    q("text", "record_id", "Household record ID (from sample list)",
+      "Identifiant du ménage (liste d'échantillon)", "metadata",
+      "Required. Pseudonymous code from the sample list (e.g. NK-PDM-0001). No names.",
+      "Duplicate record_id -> keep first complete submission, drop the others.",
+      required="yes"),
+    q("text", "enumerator_id", "Enumerator code", "Code de l'enquêteur", "metadata",
+      "Required. Code only (e.g. ENUM-07), never a name.", "", required="yes"),
+    q("date", "interview_date", "Date of interview", "Date de l'entretien", "metadata",
+      f"Required. Must be within the PDM period {PDM_START} to {PDM_END}.",
+      "Outside the PDM period -> set to missing and flag.",
+      required="yes",
+      constraint=f". >= date('{PDM_START}') and . <= date('{PDM_END}')",
+      **msg(f"Date must be between {PDM_START} and {PDM_END}.",
+            f"La date doit être comprise entre {PDM_START} et {PDM_END}.")),
+    q("select_one territory", "territory", "Territory", "Territoire", "metadata",
+      "Required. Choose from the DTM list of North Kivu territories.",
+      "Not in the DTM territory list -> flag.", required="yes"),
+    q("select_one health_zone", "health_zone", "Health zone", "Zone de santé", "metadata",
+      "Required. Only health zones of the chosen territory are shown.",
+      "Health zone not in the chosen territory -> flag.",
+      required="yes", choice_filter="territory = ${territory}"),
+    q("text", "locality_code", "Locality (village) code", "Code de la localité (village)",
+      "metadata",
+      "Required. 2 capital letters + 6 digits (DTM village code, e.g. FL015010). "
+      "Must exist in the DTM list for the chosen health zone (checked in cleaning).",
+      "Wrong format or not a DTM village of that health zone -> set to missing and flag.",
+      required="yes", constraint="regex(., '^[A-Z]{2}[0-9]{6}$')",
+      **msg("Code must be 2 capital letters followed by 6 digits.",
+            "Le code doit avoir 2 lettres majuscules suivies de 6 chiffres.")),
+    q("geopoint", "gps", "GPS location of the interview", "Position GPS de l'entretien",
+      "metadata",
+      "Recommended. Must fall inside North Kivu (checked in cleaning). "
+      "SENSITIVE: used only for quality checks, removed from shared outputs.",
+      "Outside North Kivu -> set to missing and flag. Column dropped from clean_pdm.csv.",
+      required="no"),
+    q("end_group", "grp_meta", "", "", "metadata"),
+
+    # ---------------------------------------------------------- consent
+    q("select_one yes_no", "consent",
+      "Do you agree to take part in this short survey about the assistance you received? "
+      "Your answers are confidential and will not affect your assistance.",
+      "Acceptez-vous de participer à cette courte enquête sur l'assistance reçue ? "
+      "Vos réponses sont confidentielles et n'affecteront pas votre assistance.",
+      "consent",
+      "Required. If 'no', the interview ends: every following question is skipped.",
+      "consent = no but later answers filled -> blank the later answers.",
+      required="yes"),
+
+    # ---------------------------------------------------------- household
+    q("begin_group", "grp_hh", "Household", "Ménage", "household", relevant=CONSENTED),
+    q("integer", "hh_size", "How many people live in this household (including you)?",
+      "Combien de personnes vivent dans ce ménage (vous compris) ?", "household",
+      f"Required if consent = yes. Whole number from {lo} to {hi}.",
+      f"Outside {lo}-{hi} -> set to missing and flag.",
+      required="yes", constraint=f". >= {lo} and . <= {hi}",
+      **msg(f"Household size must be between {lo} and {hi}.",
+            f"La taille du ménage doit être comprise entre {lo} et {hi}.")),
+    q("select_one sex", "hoh_sex", "Sex of the head of household", "Sexe du chef de ménage",
+      "household", "Required if consent = yes.", "", required="yes"),
+    q("select_one displacement_status", "displacement_status",
+      "Displacement status of the household", "Statut de déplacement du ménage", "household",
+      "Required if consent = yes.", "", required="yes"),
+    q("end_group", "grp_hh", "", "", "household"),
+
+    # ---------------------------------------------------------- assistance
+    q("begin_group", "grp_assist", "Assistance received", "Assistance reçue", "assistance",
+      relevant=CONSENTED),
+    q("select_one yes_no", "received_assistance",
+      "Did your household receive assistance in the last distribution?",
+      "Votre ménage a-t-il reçu l'assistance lors de la dernière distribution ?", "assistance",
+      "Required if consent = yes. If 'no', skip to the accountability module.",
+      "", required="yes"),
+    q("select_one modality", "modality", "What type of assistance did you receive?",
+      "Quel type d'assistance avez-vous reçu ?", "assistance",
+      "Asked only if assistance was received.", "", required="yes", relevant=RECEIVED),
+    q("decimal", "planned_amount_usd", "Planned transfer amount (USD), from the distribution list",
+      "Montant prévu du transfert (USD), selon la liste de distribution", "assistance",
+      f"Cash only. Pre-filled from the distribution list. Between {plo} and {phi} USD.",
+      f"Outside {plo}-{phi} -> set to missing and flag.",
+      required="yes", relevant=CASH, constraint=f". >= {plo} and . <= {phi}",
+      **msg(f"Planned amount must be between {plo} and {phi} USD.",
+            f"Le montant prévu doit être compris entre {plo} et {phi} USD.")),
+    q("decimal", "received_amount_usd", "How much did you actually receive (USD)?",
+      "Combien avez-vous réellement reçu (USD) ?", "assistance",
+      f"Cash only. Between {rlo} and {rhi} USD.",
+      f"Outside {rlo}-{rhi} -> set to missing and flag.",
+      required="yes", relevant=CASH, constraint=f". >= {rlo} and . <= {rhi}",
+      **msg(f"Received amount must be between {rlo} and {rhi} USD.",
+            f"Le montant reçu doit être compris entre {rlo} et {rhi} USD.")),
+    q("date", "distribution_date", "Date you received the assistance",
+      "Date de réception de l'assistance", "assistance",
+      f"Asked only if assistance was received. Not before {DIST_START} "
+      "(start of distributions) and not after the interview date.",
+      "Before distributions started or after the interview -> set to missing and flag.",
+      required="yes", relevant=RECEIVED,
+      constraint=f". >= date('{DIST_START}') and . <= ${{interview_date}}",
+      **msg("Date must be after distributions started and before the interview.",
+            "La date doit être après le début des distributions et avant l'entretien.")),
+    q("end_group", "grp_assist", "", "", "assistance"),
+
+    # ---------------------------------------------------------- use of assistance
+    q("select_multiple use", "assistance_use",
+      "What did your household use the assistance for? (select all that apply)",
+      "À quoi votre ménage a-t-il utilisé l'assistance ? (plusieurs réponses possibles)",
+      "use", "Asked only if assistance was received. At least one answer.",
+      "", required="yes", relevant=RECEIVED),
+    q("text", "assistance_use_other", "Other use, please specify", "Autre utilisation, préciser",
+      "use", "Asked only if 'other' was selected. Do not record names or personal details.",
+      "", relevant="selected(${assistance_use}, 'other')"),
+
+    # ---------------------------------------------------------- satisfaction
+    q("select_one likert5", "satisfaction",
+      "Overall, how satisfied are you with the assistance? (1 = very dissatisfied, 5 = very satisfied)",
+      "Dans l'ensemble, êtes-vous satisfait de l'assistance ? (1 = très insatisfait, 5 = très satisfait)",
+      "satisfaction", "Asked only if assistance was received. Score 1 to 5.",
+      "Outside 1-5 -> set to missing and flag.", required="yes", relevant=RECEIVED),
+
+    # ---------------------------------------------------------- safety
+    q("select_one yes_no_pnta", "safe_to_site", "Did you feel safe travelling TO the distribution site?",
+      "Vous êtes-vous senti en sécurité en allant AU site de distribution ?", "safety",
+      "Asked only if assistance was received. No follow-up details are recorded "
+      "(protection-sensitive: refer to the protection focal point instead).",
+      "", required="yes", relevant=RECEIVED),
+    q("select_one yes_no_pnta", "safe_at_site", "Did you feel safe AT the distribution site?",
+      "Vous êtes-vous senti en sécurité SUR le site de distribution ?", "safety",
+      "Asked only if assistance was received.", "", required="yes", relevant=RECEIVED),
+    q("select_one yes_no_pnta", "safe_from_site",
+      "Did you feel safe travelling home FROM the distribution site?",
+      "Vous êtes-vous senti en sécurité en rentrant DU site de distribution ?", "safety",
+      "Asked only if assistance was received.", "", required="yes", relevant=RECEIVED),
+
+    # ---------------------------------------------------------- accountability
+    q("begin_group", "grp_aap", "Accountability", "Redevabilité", "accountability",
+      relevant=CONSENTED),
+    q("select_one yes_no", "knows_cfm",
+      "Do you know how to make a complaint or give feedback about this assistance?",
+      "Savez-vous comment déposer une plainte ou donner un avis sur cette assistance ?",
+      "accountability", "Required if consent = yes (asked to everyone, even if not assisted).",
+      "", required="yes"),
+    q("select_one yes_no", "complained", "Have you made a complaint or given feedback?",
+      "Avez-vous déposé une plainte ou donné un avis ?", "accountability",
+      "Asked only if the household knows the complaint mechanism.",
+      "", required="yes", relevant="${knows_cfm} = 'yes'"),
+    q("select_one resolved", "complaint_resolved", "Was your complaint resolved?",
+      "Votre plainte a-t-elle été résolue ?", "accountability",
+      "Asked only if the household complained.", "", required="yes",
+      relevant="${complained} = 'yes'"),
+    q("end_group", "grp_aap", "", "", "accountability"),
+
+    q("note", "end_note", "Thank you for your time.", "Merci pour votre temps.", "end"),
+]
+
+# (list_name, name, English label, French label)
+CHOICES = [
+    ("yes_no", "yes", "Yes", "Oui"),
+    ("yes_no", "no", "No", "Non"),
+    ("yes_no_pnta", "yes", "Yes", "Oui"),
+    ("yes_no_pnta", "no", "No", "Non"),
+    ("yes_no_pnta", "pnta", "Prefer not to answer", "Préfère ne pas répondre"),
+    ("sex", "female", "Female", "Femme"),
+    ("sex", "male", "Male", "Homme"),
+    ("displacement_status", "idp", "Internally displaced (IDP)", "Déplacé interne (PDI)"),
+    ("displacement_status", "returnee", "Returnee", "Retourné"),
+    ("displacement_status", "host", "Host community", "Communauté hôte"),
+    ("modality", "cash", "Cash", "Espèces"),
+    ("modality", "in_kind", "In-kind", "En nature"),
+    ("use", "food", "Food", "Nourriture"),
+    ("use", "health", "Health care", "Soins de santé"),
+    ("use", "education", "School fees / education", "Frais scolaires / éducation"),
+    ("use", "shelter_rent", "Shelter / rent", "Abri / loyer"),
+    ("use", "wash_hygiene", "Water, hygiene items", "Eau, articles d'hygiène"),
+    ("use", "debt", "Repay debt", "Rembourser une dette"),
+    ("use", "livelihood", "Livelihood / small business", "Moyens de subsistance / petit commerce"),
+    ("use", "other", "Other", "Autre"),
+    ("likert5", "1", "1 - Very dissatisfied", "1 - Très insatisfait"),
+    ("likert5", "2", "2 - Dissatisfied", "2 - Insatisfait"),
+    ("likert5", "3", "3 - Neutral", "3 - Neutre"),
+    ("likert5", "4", "4 - Satisfied", "4 - Satisfait"),
+    ("likert5", "5", "5 - Very satisfied", "5 - Très satisfait"),
+    ("resolved", "yes", "Yes, resolved", "Oui, résolue"),
+    ("resolved", "no", "No, not resolved", "Non, pas résolue"),
+    ("resolved", "pending", "Still pending", "Toujours en cours"),
+]
+
+# Choice values for select_multiple 'use' (the generator and cleaning need them)
+USE_OPTIONS = [c[1] for c in CHOICES if c[0] == "use"]
+
+# Questions skipped when consent = 'no' (everything after consent except notes/groups)
+_idx = [r["name"] for r in SURVEY].index("consent")
+POST_CONSENT_VARS = [r["name"] for r in SURVEY[_idx + 1:]
+                     if r["type"] not in ("begin_group", "end_group", "note")]
