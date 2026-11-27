@@ -138,9 +138,16 @@ uv run python scripts/clean_pdm.py
 # 8. Displacement by health zone (cross-checked against DTM totals) + PDM coverage and gaps
 uv run python scripts/process_dtm.py
 
-# 9. Run the tests: injected errors caught, nothing else changed, DTM totals reconcile
+# 9. Calculate every indicator, overall and by territory, sex of head of household and status
+uv run python scripts/compute_indicators.py
+
+# 10. Run the tests: injected errors caught, nothing else changed, totals reconcile
 uv run pytest -v
 ```
+
+Then build the dashboard and the map by following
+[`dashboard/powerbi_guide.md`](dashboard/powerbi_guide.md) and
+[`gis/qgis_guide.md`](gis/qgis_guide.md).
 
 ## Screenshots
 
