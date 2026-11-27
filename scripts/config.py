@@ -41,7 +41,25 @@ TRANSFER_BANDS = [(1, 3, 60), (4, 6, 90), (7, 99, 120)]   # (min size, max size,
 DIST_START, DIST_END = date(2026, 8, 10), date(2026, 9, 25)   # distributions
 PDM_START, PDM_END = date(2026, 10, 5), date(2026, 10, 24)    # PDM data collection
 
-# Error injection target: share of rows that receive at least one error
+N_ENUMERATORS = 10               # enumerator codes ENUM-01 .. ENUM-10
+P_FEMALE_HEAD = 0.40             # share of female-headed households (assumption)
+
+# How respondents answer (assumptions). Each health zone gets a small random
+# shift around these base values (ZONE_SPREAD) so zones differ, without any
+# result being hand-written.
+BEHAVIOUR = {
+    "p_received": 0.93,          # sampled household confirms receipt
+    "p_full_amount": 0.85,       # cash recipient got the full planned amount
+    "p_satisfied": 0.75,         # score 4-5 (lower if amount was short)
+    "p_safe_leg": 0.92,          # felt safe on one leg of the journey
+    "p_safety_pnta": 0.03,       # 'prefer not to answer' on a safety question
+    "p_knows_cfm": 0.60,         # knows the complaint/feedback mechanism
+    "p_complained": 0.25,        # complained, among those who know the mechanism
+    "p_resolved": 0.55,          # complaint resolved (rest: not resolved / pending)
+}
+ZONE_SPREAD = 0.12               # std. dev. of the per-zone shift
+
+# Error injection target: share of rows that receive an error
 ERROR_RATE = 0.065
 
 # ---------------------------------------------------------------- questionnaire rules
