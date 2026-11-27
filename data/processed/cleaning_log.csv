@@ -1,0 +1,59 @@
+record_id,_uuid,variable,old_value,new_value,action,reason,check
+NK-PDM-0161,8fa3d98f-8bf9-4914-b8a8-d8b4be8f51c5,record_id,NK-PDM-0161,,row removed,duplicate submission; kept _uuid b07f516f-374e-4d71-a9e7-4884845bcab4,duplicate
+NK-PDM-0026,98cdd5c8-9d57-4cfd-a4b0-a1ca8918c4b5,record_id,NK-PDM-0026,,row removed,duplicate submission; kept _uuid 332b34b6-5744-4823-b0da-411cd015c3cf,duplicate
+NK-PDM-0275,d5eb40ff-f88c-410b-9397-e2eaf42dba48,record_id,NK-PDM-0275,,row removed,duplicate submission; kept _uuid e5621de3-e52e-46f5-bee4-27671c7e22ff,duplicate
+NK-PDM-0265,b2bc1825-adac-4aab-a0f6-cf0cc29da93a,locality_code,ES00201,,set to missing,wrong format (expected 2 letters + 6 digits),invalid_locality
+NK-PDM-0152,f119a504-dd8e-418d-bf6c-de049e50568c,locality_code,ZZ004002,,set to missing,code is not a DTM village,invalid_locality
+NK-PDM-0144,7e849957-516c-4082-886c-183b6ceb7192,locality_code,EE029001,,set to missing,DTM village belongs to another health zone,invalid_locality
+NK-PDM-0269,6a65dfee-884a-400f-b3fa-cd4d0c390a73,distribution_date,2026-10-12,,set to missing,after the interview date,invalid_date
+NK-PDM-0021,2fe570f6-639a-4f05-8dc5-5bde0ad69356,distribution_date,2026-11-09,,set to missing,after the interview date,invalid_date
+NK-PDM-0080,83b9a11c-f071-42a5-a2b4-154c18864393,distribution_date,2062-09-02,,set to missing,after the interview date,invalid_date
+NK-PDM-0245,b5477e3c-1b59-46fd-9414-0cef539e7427,planned_amount_usd,-90.0,,set to missing,outside allowed range 10-500,out_of_range
+NK-PDM-0342,e88f9bb1-f485-414a-9c65-22b8f7f13e2a,received_amount_usd,6000.0,,set to missing,outside allowed range 0-500,out_of_range
+NK-PDM-0259,3fcac3c7-9bf0-4f18-aeee-d2e44593b905,received_amount_usd,810.0,,set to missing,outside allowed range 0-500,out_of_range
+NK-PDM-0032,85685e3f-c74c-45b0-aa46-e5bcdbea0091,gps,28.96316 -1.58138,,set to missing,point is outside North Kivu,gps_outside_north_kivu
+NK-PDM-0257,cc953215-ecdf-42ba-874b-3f3dd8ff9189,gps,0.0 0.0,,set to missing,point is outside North Kivu,gps_outside_north_kivu
+NK-PDM-0062,d541c7f1-0f9d-4fac-8d2d-c1470955109a,gps,-4.30071 15.32848,,set to missing,point is outside North Kivu,gps_outside_north_kivu
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,hh_size,4,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,hh_size,4,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,hh_size,3,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,hoh_sex,female,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,hoh_sex,male,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,hoh_sex,male,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,displacement_status,idp,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,displacement_status,returnee,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,displacement_status,returnee,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,received_assistance,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,received_assistance,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,received_assistance,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,modality,in_kind,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,modality,in_kind,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,modality,cash,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,planned_amount_usd,60.0,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,received_amount_usd,60.0,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,distribution_date,2026-09-20,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,distribution_date,2026-08-30,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,distribution_date,2026-08-12,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,assistance_use,food wash_hygiene,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,assistance_use,food,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,assistance_use,food,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,satisfaction,4,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,satisfaction,4,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,satisfaction,5,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,safe_to_site,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,safe_to_site,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,safe_to_site,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,safe_at_site,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,safe_at_site,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,safe_at_site,no,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,safe_from_site,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,safe_from_site,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,safe_from_site,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,knows_cfm,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0079,a44eda1b-0105-4b3f-9096-864f019264d4,knows_cfm,no,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,knows_cfm,yes,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0115,2ee75bf3-d526-4686-86ce-d9f8cdb423c3,complained,no,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0014,32e0eaf1-1016-446b-a4aa-251b09e1f9d1,complained,no,,set to blank,consent = no: interview should have ended,skip_logic
+NK-PDM-0311,c0663784-c169-4250-b1de-501f4d2e2657,hh_size,,,flagged (left missing),required answer is missing,missing_required
+NK-PDM-0113,7957a3bc-3fc5-4251-b00e-9b4dad1944bc,hoh_sex,,,flagged (left missing),required answer is missing,missing_required
+NK-PDM-0065,a1ed8040-336c-4b22-9eba-671439f823b4,displacement_status,,,flagged (left missing),required answer is missing,missing_required
