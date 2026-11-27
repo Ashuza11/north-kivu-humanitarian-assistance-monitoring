@@ -17,7 +17,7 @@ displacement figures, a Power BI dashboard, a QGIS map and a learning product.
 This project shows how a humanitarian information management officer turns a
 distribution into evidence that can be checked and used for decisions:
 
-- **Design** a bilingual (English/French) PDM questionnaire in XLSForm format, with explicit constraints and skip logic.
+- **Design** a trilingual (English, French, Swahili) PDM questionnaire in XLSForm format, with explicit constraints and skip logic.
 - **Generate** a realistic PDM dataset whose locations follow real displacement patterns, then **inject known errors**.
 - **Clean** the data against the questionnaire rules, with a full cleaning log and tests showing that every injected error is caught.
 - **Analyse** programme coverage against IOM DTM displacement figures by health zone.
@@ -32,7 +32,7 @@ flowchart LR
         CODAB[COD-AB boundaries<br/>territories and health zones]
     end
     subgraph TOOLS["Design tools"]
-        Q[questionnaire.xlsx<br/>XLSForm, EN/FR]
+        Q[questionnaire.xlsx<br/>XLSForm, EN/FR/SW]
         DD[data_dictionary.xlsx]
         IND[indicators.xlsx]
     end
@@ -54,19 +54,6 @@ flowchart LR
     PBI --> LP[Learning product]
     QGIS --> LP
 ```
-
-## Project status
-
-| Step | Deliverable | Status |
-|---|---|---|
-| 1 | DTM structure inspection (`docs/dtm_columns.md`) | Done |
-| A | Questionnaire (XLSForm, EN/FR) and data dictionary | Done |
-| E | Indicator reference sheet | Done |
-| B | Synthetic PDM generator with error injection | In progress |
-| C | Cleaning script, cleaning log, data quality report, tests | Planned |
-| D | DTM aggregation and coverage by health zone | Planned |
-| F | Power BI dashboard and QGIS map guides | Planned |
-| G | Learning product | Planned |
 
 ## Repository structure
 
@@ -158,9 +145,10 @@ as those scripts are completed.
 - **Synthetic monitoring data.** PDM results show how the workflow operates. They describe no real programme and must not be used for decisions.
 - **Point-in-time displacement figures.** DTM Round 16 shows the situation in May–July 2026. Displacement in North Kivu changes quickly, and coverage figures are only as current as that round.
 - **DTM scope.** DTM counts IDPs and returnees, not host communities. The share of host households in the synthetic sample is an assumption, documented in `scripts/config.py`.
+- **Translations need field review.** French and Swahili labels were written for this portfolio. Before real use they should be reviewed by native speakers (North Kivu Swahili differs from standard Kiswahili) and pre-tested with enumerators.
 - **Boundary vintage.** COD-AB health-zone features are dated 2019-09-11 (`v01`). Any later boundary changes are not reflected.
 - **Sample-based coverage.** Coverage is computed from a PDM sample of about 350 households, so it is an illustration of the method, not an estimate of real programme reach.
 
 ## Author
 
-Ashuza: information management and MEAL portfolio project, 2026.
+**Muhigiri Ashuza Albin**, information management and MEAL portfolio project, 2026.
