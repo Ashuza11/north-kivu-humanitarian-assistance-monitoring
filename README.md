@@ -76,8 +76,8 @@ flowchart LR
 │   └── indicators.xlsx
 ├── tests/                   # pytest checks for the cleaning rules
 ├── reports/                 # data quality report, learning product
-├── dashboard/               # Power BI guide and screenshots
-└── gis/                     # QGIS guide and exported maps
+├── dashboard/               # Power BI step-by-step guide (README) and screenshots
+└── gis/                     # QGIS step-by-step guide (README) and exported maps
 ```
 
 ## Data sources
@@ -145,9 +145,10 @@ uv run python scripts/compute_indicators.py
 uv run pytest -v
 ```
 
-Then build the dashboard and the map by following
-[`dashboard/powerbi_guide.md`](dashboard/powerbi_guide.md) and
-[`gis/qgis_guide.md`](gis/qgis_guide.md).
+Then build the dashboard and the map by following the step-by-step guides:
+
+- Power BI: [`dashboard/README.md`](dashboard/README.md). Every formula is checked against `indicator_results.csv`.
+- QGIS: [`gis/README.md`](gis/README.md). Health-zone totals only, no household points.
 
 ## Screenshots
 
