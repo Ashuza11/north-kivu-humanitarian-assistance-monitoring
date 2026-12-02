@@ -145,18 +145,37 @@ uv run python scripts/compute_indicators.py
 uv run pytest -v
 ```
 
-Then build the dashboard and the map by following the step-by-step guides:
+The Power BI dashboard has been built from these outputs. Use its step-by-step guide to
+reproduce or refresh it, and use the QGIS guide to build the map:
 
-- Power BI: [`dashboard/README.md`](dashboard/README.md). Every formula is checked against `indicator_results.csv`.
+- Power BI: [`dashboard/README.md`](dashboard/README.md). The completed four-page design is
+  shown below, and its headline formulas are checked against `indicator_results.csv`.
 - QGIS: [`gis/README.md`](gis/README.md). Health-zone totals only, no household points.
 
-## Screenshots
+## Power BI dashboard
 
-*To be added when the dashboard and map are built:*
+The report has four pages with shared territory, sex-of-household-head and displacement-status
+filters. Every page clearly labels household results as synthetic and identifies the real IOM DTM
+source used for displacement figures.
 
-- Power BI: Overview page
-- Power BI: Data Quality page
-- QGIS: displacement, coverage and gaps by health zone
+### Overview
+
+![Power BI overview: programme reach, response, receipt, satisfaction and coverage](dashboard/screenshots/01_overview.png)
+
+### Assistance and satisfaction
+
+![Power BI assistance and satisfaction: transfer values, satisfaction and use](dashboard/screenshots/02_assistance.png)
+
+### Accountability and safety
+
+![Power BI accountability and safety: complaints mechanism and distribution safety](dashboard/screenshots/03_accountability_safety.png)
+
+### Data quality
+
+![Power BI data quality: error rates, cleaning actions, missingness and audit log](dashboard/screenshots/04_data_quality.png)
+
+The QGIS displacement and coverage map remains a separate deliverable to be built from
+`data/processed/coverage_by_zone.csv` using the instructions in [`gis/README.md`](gis/README.md).
 
 ## Limitations
 
